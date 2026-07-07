@@ -1,0 +1,1088 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chronos — Aventuras nas Eras Perdidas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cinzel@latest/latin.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/crimson-text@latest/latin.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin.css">
+<style>
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f4d76e;
+    --parchment: #f4e8c8;
+    --ink: #2b1d0e;
+    --blood: #8b1a1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Crimson Text', serif;
+    background: #0a0604;
+    color: var(--parchment);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  .font-title { font-family: 'Cinzel', serif; letter-spacing: 0.05em; }
+  .font-ui { font-family: 'Inter', sans-serif; }
+
+  /* Background pattern */
+  .bg-ancient {
+    background:
+      radial-gradient(ellipse at top, rgba(212,175,55,0.15), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(139,26,26,0.2), transparent 60%),
+      linear-gradient(180deg, #1a0f08 0%, #0a0604 100%);
+  }
+  .bg-ancient::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(212,175,55,0.02) 40px, rgba(212,175,55,0.02) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Parchment card */
+  .parchment {
+    background: linear-gradient(135deg, #f4e8c8 0%, #e8d5a3 50%, #d9c088 100%);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px rgba(139,90,30,0.3),
+      0 20px 60px rgba(0,0,0,0.6),
+      inset 0 0 80px rgba(139,90,30,0.15);
+    position: relative;
+  }
+  .parchment::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(139,90,30,0.15), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(139,90,30,0.1), transparent 40%);
+    pointer-events: none;
+  }
+
+  /* Gold border ornament */
+  .gold-border {
+    border: 2px solid var(--gold);
+    box-shadow:
+      0 0 0 1px rgba(212,175,55,0.3),
+      0 0 20px rgba(212,175,55,0.2),
+      inset 0 0 20px rgba(212,175,55,0.1);
+  }
+
+  /* Button styles */
+  .btn-gold {
+    background: linear-gradient(180deg, #d4af37 0%, #a8852a 100%);
+    color: #1a0f08;
+    border: 1px solid #f4d76e;
+    box-shadow: 0 4px 15px rgba(212,175,55,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+  }
+  .btn-gold:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(212,175,55,0.5), inset 0 1px 0 rgba(255,255,255,0.4);
+    background: linear-gradient(180deg, #f4d76e 0%, #d4af37 100%);
+  }
+  .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-choice {
+    background: linear-gradient(135deg, rgba(244,232,200,0.08), rgba(244,232,200,0.02));
+    border: 1px solid rgba(212,175,55,0.4);
+    color: var(--parchment);
+    transition: all 0.3s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-choice::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+  .btn-choice:hover::before { transform: translateX(100%); }
+  .btn-choice:hover {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+    transform: translateX(4px);
+    box-shadow: 0 0 20px rgba(212,175,55,0.2);
+  }
+  .btn-choice.correct {
+    border-color: #4ade80 !important;
+    background: linear-gradient(135deg, rgba(74,222,128,0.2), rgba(74,222,128,0.05)) !important;
+    box-shadow: 0 0 25px rgba(74,222,128,0.3);
+  }
+  .btn-choice.wrong {
+    border-color: #ef4444 !important;
+    background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.05)) !important;
+    box-shadow: 0 0 25px rgba(239,68,68,0.3);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(212,175,55,0.5), 0 0 40px rgba(212,175,55,0.2); }
+    50% { text-shadow: 0 0 30px rgba(212,175,55,0.8), 0 0 60px rgba(212,175,55,0.4); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes typewriter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .animate-fade-up { animation: fadeInUp 0.8s ease-out forwards; }
+  .animate-fade { animation: fadeIn 1s ease-out forwards; }
+  .animate-glow { animation: glowPulse 3s ease-in-out infinite; }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+
+  .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+  .stagger-2 { animation-delay: 0.3s; opacity: 0; }
+  .stagger-3 { animation-delay: 0.5s; opacity: 0; }
+  .stagger-4 { animation-delay: 0.7s; opacity: 0; }
+
+  /* Progress bar */
+  .progress-bar {
+    background: rgba(244,232,200,0.1);
+    border: 1px solid rgba(212,175,55,0.3);
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #d4af37, #f4d76e);
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px rgba(212,175,55,0.6);
+  }
+
+  /* Health orb */
+  .health-orb {
+    background: radial-gradient(circle at 30% 30%, #ff6b6b, #8b1a1a 70%, #4a0e0e);
+    box-shadow: 0 0 15px rgba(255,107,107,0.5), inset 0 0 10px rgba(255,255,255,0.2);
+  }
+  .health-orb.empty {
+    background: radial-gradient(circle at 30% 30%, #4a3a2a, #2b1d0e 70%, #1a0f08);
+    box-shadow: 0 0 5px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.5);
+  }
+
+  /* Period card */
+  .period-card {
+    transition: all 0.4s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .period-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.85) 100%);
+    pointer-events: none;
+  }
+  .period-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 50px rgba(212,175,55,0.3);
+  }
+  .period-card img {
+    transition: transform 0.6s ease;
+  }
+  .period-card:hover img {
+    transform: scale(1.1);
+  }
+
+  /* Screen transitions */
+  .screen { display: none; }
+  .screen.active {
+    display: block;
+    animation: fadeIn 0.6s ease-out;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #1a0f08; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #d4af37, #a8852a);
+    border-radius: 4px;
+  }
+
+  /* Ornamental divider */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--gold);
+  }
+  .ornament::before, .ornament::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .narrative-text {
+    line-height: 1.9;
+    font-size: 1.15rem;
+  }
+  .drop-cap::first-letter {
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    float: left;
+    line-height: 0.9;
+    margin-right: 0.5rem;
+    margin-top: 0.3rem;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(212,175,55,0.4);
+  }
+
+  /* Feedback popup */
+  .feedback {
+    animation: fadeInUp 0.4s ease-out;
+  }
+
+  @media (max-width: 768px) {
+    .narrative-text { font-size: 1rem; }
+    .drop-cap::first-letter { font-size: 2.5rem; }
+  }
+</style>
+</head>
+<body class="bg-ancient">
+
+<div class="relative z-10 min-h-screen">
+
+  <!-- ============ TELA INICIAL ============ -->
+  <section id="screen-menu" class="screen active min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="max-w-5xl w-full text-center">
+      <div class="animate-fade-up stagger-1 mb-2">
+        <span class="font-ui text-xs tracking-[0.4em] text-amber-400/70 uppercase">Uma Jornada pelo Conhecimento</span>
+      </div>
+
+      <h1 class="font-title animate-fade-up stagger-2 text-5xl md:text-7xl lg:text-8xl font-bold text-amber-200 animate-glow mb-4">
+        CHRONOS
+      </h1>
+
+      <div class="ornament animate-fade-up stagger-2 mb-8 max-w-md mx-auto">
+        <span class="text-2xl">✦</span>
+      </div>
+
+      <p class="animate-fade-up stagger-3 text-xl md:text-2xl text-amber-100/80 italic mb-4 font-title">
+        Aventuras nas Eras Perdidas
+      </p>
+
+      <p class="animate-fade-up stagger-3 max-w-2xl mx-auto text-amber-100/70 text-lg mb-10 leading-relaxed">
+        Viaje através dos séculos, decifre enigmas ancestrais e escreva seu nome nos anais da história.
+        Cada escolha molda seu destino. Cada resposta, um passo rumo à sabedoria eterna.
+      </p>
+
+      <div class="animate-fade-up stagger-4 flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+        <button onclick="showScreen('screen-periods')" class="btn-gold px-10 py-4 rounded text-lg font-semibold">
+          ⚔ Iniciar Jornada
+        </button>
+        <button onclick="showScreen('screen-instructions')" class="px-8 py-4 rounded border border-amber-400/40 text-amber-200 hover:border-amber-400 hover:bg-amber-400/10 transition font-title tracking-wider">
+          📜 Como Jogar
+        </button>
+      </div>
+
+      <div class="animate-fade-up stagger-4 text-xs text-amber-400/40 font-ui tracking-widest">
+        HTML5 · CSS3 · JAVASCRIPT — PROJETO EDUCACIONAL
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TELA DE INSTRUÇÕES ============ -->
+  <section id="screen-instructions" class="screen min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="max-w-3xl w-full">
+      <div class="parchment rounded-lg p-8 md:p-12 relative">
+        <h2 class="font-title text-3xl md:text-4xl text-center mb-2" style="color: var(--ink);">O Pergaminho do Viajante</h2>
+        <div class="ornament mb-6" style="color: #8b5a1e;">
+          <span class="text-xl">✦</span>
+        </div>
+
+        <div class="space-y-5 text-lg" style="color: #2b1d0e;">
+          <div class="flex gap-4 items-start">
+            <div class="text-3xl flex-shrink-0">🗺️</div>
+            <div>
+              <h3 class="font-title font-bold text-xl mb-1">Escolha sua Era</h3>
+              <p>Três civilizações aguardam: o <strong>Egito dos Faraós</strong>, a <strong>Civilização Maia</strong> e a <strong>Idade Média</strong> europeia. Cada uma com seus próprios desafios e mistérios.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <div class="text-3xl flex-shrink-0">📖</div>
+            <div>
+              <h3 class="font-title font-bold text-xl mb-1">Leia a Narrativa</h3>
+              <p>Cada fase apresenta um contexto histórico real. Preste atenção aos detalhes — eles serão a chave para suas decisões.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <div class="text-3xl flex-shrink-0">⚖️</div>
+            <div>
+              <h3 class="font-title font-bold text-xl mb-1">Responda com Sabedoria</h3>
+              <p>Ao final de cada ato, você enfrentará um enigma. Respostas corretas concedem <strong>pontos de sabedoria</strong>. Erros drenam sua <strong>energia vital</strong>.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <div class="text-3xl flex-shrink-0">🏆</div>
+            <div>
+              <h3 class="font-title font-bold text-xl mb-1">Conquiste seu Título</h3>
+              <p>Ao final da jornada, seu desempenho definirá seu título histórico: de <em>Aprendiz Esquecido</em> a <em>Lenda Imortal</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 text-center">
+          <button onclick="showScreen('screen-menu')" class="btn-gold px-8 py-3 rounded font-semibold">
+            ← Retornar
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SELEÇÃO DE PERÍODO ============ -->
+  <section id="screen-periods" class="screen min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="max-w-6xl w-full">
+      <div class="text-center mb-10">
+        <span class="font-ui text-xs tracking-[0.4em] text-amber-400/70 uppercase">Capítulo I</span>
+        <h2 class="font-title text-4xl md:text-5xl text-amber-200 mt-2 mb-3">Escolha sua Era</h2>
+        <div class="ornament max-w-sm mx-auto"><span>✦</span></div>
+        <p class="text-amber-100/70 mt-4 italic">Para qual rincão do tempo sua alma será transportada?</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6" id="periods-grid">
+        <!-- Cards gerados via JS -->
+      </div>
+
+      <div class="text-center mt-10">
+        <button onclick="showScreen('screen-menu')" class="px-6 py-2 text-amber-400/60 hover:text-amber-300 font-ui text-sm tracking-wider">
+          ← VOLTAR AO INÍCIO
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAMEPLAY ============ -->
+  <section id="screen-gameplay" class="screen min-h-screen px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+      <!-- HUD -->
+      <div class="mb-6 parchment rounded-lg p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="text-2xl">⚔️</div>
+          <div>
+            <div class="font-ui text-xs text-amber-700/70 tracking-wider uppercase">Era Atual</div>
+            <div class="font-title font-bold text-lg" id="hud-period" style="color: var(--ink);">—</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💎</span>
+            <div>
+              <div class="font-ui text-xs text-amber-700/70 tracking-wider uppercase">Sabedoria</div>
+              <div class="font-title font-bold text-lg" id="hud-score" style="color: var(--ink);">0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">❤️</span>
+            <div>
+              <div class="font-ui text-xs text-amber-700/70 tracking-wider uppercase">Vitalidade</div>
+              <div class="flex gap-1" id="hud-health"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progresso -->
+      <div class="mb-6">
+        <div class="flex justify-between font-ui text-xs text-amber-300/70 tracking-wider mb-2">
+          <span id="progress-label">ATO 1 DE 5</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar h-2 rounded-full">
+          <div class="progress-fill h-full rounded-full" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Card de narrativa -->
+      <div class="parchment rounded-lg p-6 md:p-10 relative">
+        <!-- Imagem do cenário -->
+        <div class="mb-6 rounded overflow-hidden gold-border">
+          <img id="scene-image" src="" alt="Cenário" class="w-full h-48 md:h-64 object-cover">
+        </div>
+
+        <!-- Texto narrativo -->
+        <div class="mb-6">
+          <h3 class="font-title text-2xl md:text-3xl font-bold mb-4" id="scene-title" style="color: var(--ink);">—</h3>
+          <div class="ornament mb-4" style="color: #8b5a1e;"><span>✦</span></div>
+          <p class="narrative-text drop-cap" id="scene-text" style="color: var(--ink);">—</p>
+        </div>
+
+        <!-- Enigma / Pergunta -->
+        <div id="question-container" class="hidden">
+          <div class="border-t-2 border-dashed border-amber-700/30 pt-6 mt-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-2xl">🔮</span>
+              <h4 class="font-title text-xl font-bold" style="color: var(--ink);">O Enigma do Sábio</h4>
+            </div>
+            <p class="text-lg mb-5 italic" id="question-text" style="color: var(--ink);">—</p>
+
+            <div class="space-y-3" id="choices-container"></div>
+
+            <div id="feedback-container" class="hidden mt-5 p-4 rounded border-l-4"></div>
+
+            <div class="mt-6 text-right">
+              <button id="next-btn" onclick="nextScene()" class="btn-gold px-6 py-2 rounded font-semibold hidden">
+                Continuar →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="continue-container" class="hidden mt-6 text-right">
+          <button onclick="nextScene()" class="btn-gold px-6 py-2 rounded font-semibold">
+            Continuar Jornada →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TELA FINAL ============ -->
+  <section id="screen-ending" class="screen min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="max-w-3xl w-full">
+      <div class="parchment rounded-lg p-8 md:p-12 text-center relative">
+        <div id="ending-icon" class="text-7xl mb-4 animate-float">🏆</div>
+        <h2 class="font-title text-3xl md:text-5xl font-bold mb-2" id="ending-title" style="color: var(--ink);">—</h2>
+        <div class="ornament mb-6" style="color: #8b5a1e;"><span>✦</span></div>
+
+        <p class="text-xl italic mb-6" id="ending-subtitle" style="color: #5a3e1a;">—</p>
+        <p class="text-lg leading-relaxed mb-8" id="ending-text" style="color: var(--ink);">—</p>
+
+        <div class="grid grid-cols-3 gap-4 mb-8">
+          <div class="border border-amber-700/30 rounded p-4">
+            <div class="font-ui text-xs tracking-wider text-amber-700/70 uppercase">Sabedoria</div>
+            <div class="font-title text-3xl font-bold" id="final-score" style="color: var(--ink);">0</div>
+          </div>
+          <div class="border border-amber-700/30 rounded p-4">
+            <div class="font-ui text-xs tracking-wider text-amber-700/70 uppercase">Acertos</div>
+            <div class="font-title text-3xl font-bold" id="final-correct" style="color: var(--ink);">0</div>
+          </div>
+          <div class="border border-amber-700/30 rounded p-4">
+            <div class="font-ui text-xs tracking-wider text-amber-700/70 uppercase">Título</div>
+            <div class="font-title text-sm font-bold" id="final-rank" style="color: var(--ink);">—</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="restartSamePeriod()" class="btn-gold px-6 py-3 rounded font-semibold">
+            🔄 Jogar Novamente
+          </button>
+          <button onclick="showScreen('screen-periods')" class="px-6 py-3 rounded border-2 border-amber-700/40 font-title tracking-wider hover:bg-amber-700/10 transition" style="color: var(--ink);">
+            🗺️ Escolher Outra Era
+          </button>
+          <button onclick="showScreen('screen-menu')" class="px-6 py-3 rounded border-2 border-amber-700/40 font-title tracking-wider hover:bg-amber-700/10 transition" style="color: var(--ink);">
+            🏠 Início
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   DADOS DO JOGO — TRÊS PERÍODOS HISTÓRICOS
+   ========================================================= */
+const PERIODS = {
+  egypt: {
+    id: 'egypt',
+    name: 'Egito dos Faraós',
+    subtitle: '2560 a.C. — O Reino Antigo',
+    description: 'Construa pirâmides, decifre hieróglifos e sirva ao deus Rá nas margens do Nilo.',
+    icon: '🏛️',
+    color: 'from-amber-700 to-yellow-900',
+    image: null, // será preenchido
+    intro: {
+      title: 'As Portas de Tebas',
+      text: 'O sol escaldante do Egito castiga sua pele enquanto você desembarca nas margens do Nilo. Estamos no ano de 2560 antes de Cristo, e o faraó Quéops acaba de ordenar a construção da mais grandiosa das pirâmides. Você é um jovem escriba recém-chegado à corte real, e seu destino está prestes a se entrelaçar com o da eternidade.'
+    },
+    scenes: [
+      {
+        title: 'O Escriba e o Papiro',
+        image: 'egypt',
+        text: 'Seu primeiro dia no palácio começa com uma tarefa crucial: o vizir Hemiunu, arquiteto real, precisa de registros precisos para a Grande Pirâmide de Gizé. Os escribas utilizam o papiro — feito a partir da planta que cresce nas margens do Nilo — e escrevem com tinta preta e vermelha usando caniços mastigados. A escrita que você domina é considerada sagrada pelos egípcios.',
+        question: 'Qual é o nome da escrita sagrada utilizada pelos egípcios antigos?',
+        choices: [
+          { text: 'Cuneiforme', correct: false },
+          { text: 'Hieróglifos', correct: true },
+          { text: 'Alfabeto Fenício', correct: false },
+          { text: 'Escrita Demótica', correct: false }
+        ],
+        feedbackCorrect: 'Correto! Os hieróglifos ("escrita sagrada") eram utilizados em templos e monumentos. A Pedra de Roseta, descoberta em 1799, foi a chave para decifrá-los.',
+        feedbackWrong: 'A resposta correta é Hieróglifos. O cuneiforme era mesopotâmico, o alfabeto fenício veio depois, e a demótica era uma forma popular tardia.'
+      },
+      {
+        title: 'O Rio que Dá a Vida',
+        image: 'egypt',
+        text: 'Ao caminhar pelas margens do Nilo, você observa os agricultores celebrando. As águas do grande rio acabam de subir, trazendo o húmus fértil que permitirá as colheitas. Os egípcios dividiram seu ano em três estações baseadas no comportamento do rio: Akhet (inundação), Peret (plantio) e Shemu (colheita). Sem o Nilo, o Egito não existiria — como disse o historiador grego Heródoto séculos depois.',
+        question: 'Por que o Rio Nilo era tão fundamental para a civilização egípcia?',
+        choices: [
+          { text: 'Era a única fonte de peixes para alimentação', correct: false },
+          { text: 'Suas cheias anuais fertilizavam as margens, permitindo a agricultura no deserto', correct: true },
+          { text: 'Servia exclusivamente como rota militar de guerra', correct: false },
+          { text: 'Era considerado um deus que caminhava entre os homens', correct: false }
+        ],
+        feedbackCorrect: 'Exato! As cheias anuais do Nilo depositavam sedimentos férteis (húmus) nas margens, transformando o deserto em terra cultivável. Era a base da economia egípcia.',
+        feedbackWrong: 'A resposta correta é que as cheias fertilizavam as margens. Embora tivesse peixes e servisse como rota, seu papel agrícola era o mais vital.'
+      },
+      {
+        title: 'A Grande Pirâmide',
+        image: 'egypt',
+        text: 'Você foi convocado para observar a construção da pirâmide de Quéops. Milhares de trabalhadores — não escravos, mas camponeses trabalhando durante a cheia do Nilo — organizam blocos de pedra calcária que pesam em média 2,5 toneladas cada. A obra, que levará cerca de 20 anos, terá 146 metros de altura original. Os egípcios acreditavam que a forma piramidal representava os raios do deus-sol Rá solidificados.',
+        question: 'Qual era a principal função das pirâmides no Egito Antigo?',
+        choices: [
+          { text: 'Servir como templos para adoração pública', correct: false },
+          { text: 'Funcionar como celeiros para armazenar grãos', correct: false },
+          { text: 'Servir como tumbas monumentais para os faraós', correct: true },
+          { text: 'Ser observatórios astronômicos', correct: false }
+        ],
+        feedbackCorrect: 'Perfeito! As pirâmides eram tumbas monumentais destinadas a abrigar o corpo mumificado do faraó e garantir sua jornada para o além.',
+        feedbackWrong: 'A resposta correta é que eram tumbas para os faraós. A mumificação e o sepultamento garantiam a vida eterna do governante.'
+      },
+      {
+        title: 'O Tribunal de Osíris',
+        image: 'egypt',
+        text: 'Um sacerdote convida você para uma cerimônia fúnebre. Ele explica que, segundo as crenças, após a morte a alma do falecido passa pelo julgamento no Tribunal de Osíris. Seu coração é pesado numa balança contra a pena da deusa Maat, símbolo da verdade e da justiça. Se o coração for mais leve ou igual à pena, a alma alcança o Paraíso de Aaru. Caso contrário, será devorada pela quimera Ammit.',
+        question: 'O que representava a deusa Maat na religião egípcia?',
+        choices: [
+          { text: 'A deusa da guerra e da vingança', correct: false },
+          { text: 'A verdade, a justiça e a ordem cósmica', correct: true },
+          { text: 'A deusa da fertilidade e das colheitas', correct: false },
+          { text: 'A guardiã dos portões do submundo', correct: false }
+        ],
+        feedbackCorrect: 'Correto! Maat personificava a verdade, justiça e ordem cósmica — princípios fundamentais da sociedade egípcia.',
+        feedbackWrong: 'A resposta correta é verdade, justiça e ordem cósmica. Ísis era ligada à fertilidade, e Anúbis guardava o submundo.'
+      },
+      {
+        title: 'O Legado Eterno',
+        image: 'egypt',
+        text: 'Após meses de serviço, o próprio faraó Quéops o convoca. Impressionado com seus registros, oferece-lhe uma escolha: permanecer na corte como escriba-mor ou partir em uma expedição ao Punt para comerciar mirra, ouro e ébano. Você olha para o horizonte, onde a Grande Pirâmide já se ergue majestosa contra o céu dourado do Egito.',
+        question: 'Qual era o principal produto comercializado entre o Egito e a terra de Punt?',
+        choices: [
+          { text: 'Trigo e cevada', correct: false },
+          { text: 'Incenso, mirra, ouro e ébano', correct: true },
+          { text: 'Armas de bronze e cavalos', correct: false },
+          { text: 'Papiro e cerâmica', correct: false }
+        ],
+        feedbackCorrect: 'Exato! Punt era famosa pelo incenso, mirra, ouro, ébano e animais exóticos. Era uma rota comercial vital para o luxo egípcio.',
+        feedbackWrong: 'A resposta correta é incenso, mirra, ouro e ébano. Trigo o Egito produzia em abundância, e Punt era famosa por produtos de luxo.'
+      }
+    ],
+    ending: {
+      victory: 'Seu nome foi inscrito nos papiros da corte real. Quéops o nomeou Escriba Eterno, e suas obras atravessarão os milênios.',
+      defeat: 'Os deuses o julgam indigno. Seu coração pesa mais que a pena de Maat, e Ammit devora suas esperanças de eternidade.'
+    }
+  },
+
+  maya: {
+    id: 'maya',
+    name: 'Civilização Maia',
+    subtitle: '750 d.C. — O Período Clássico',
+    description: 'Desvende os calendários, os mistérios das cidades-estado e a astronomia dos sábios maias.',
+    icon: '🌿',
+    color: 'from-emerald-700 to-green-900',
+    image: null,
+    intro: {
+      title: 'A Floresta de Tikal',
+      text: 'A umidade da floresta tropical gruda em sua pele enquanto você atravessa a selva de Petén, na atual Guatemala. Estamos no ano de 750 depois de Cristo, e a civilização Maia vive seu apogeu no Período Clássico. Ao longe, as pirâmides de Tikal se erguem acima das copas das árvores como montanhas sagradas. Você é um mensageiro enviado pela cidade de Calakmul, portador de um presente diplomático para o rei de Tikal.'
+    },
+    scenes: [
+      {
+        title: 'As Cidades-Estado',
+        image: 'maya',
+        text: 'Ao se aproximar de Tikal, você percebe que não se trata de um império unificado. A civilização Maia é composta por dezenas de cidades-estado independentes, cada uma governada por seu próprio rei divino (o k\'uhul ajaw). Tikal e Calakmul são as duas superpotências rivais, travando guerras e alianças há séculos. Cada cidade tem seus templos, sua dinastia e seus deuses protetores.',
+        question: 'Como se organizava politicamente a civilização Maia?',
+        choices: [
+          { text: 'Como um império unificado sob um único imperador', correct: false },
+          { text: 'Como cidades-estado independentes, cada uma com seu próprio governante', correct: true },
+          { text: 'Como uma democracia governada por conselhos de sacerdotes', correct: false },
+          { text: 'Como uma federação de tribos nômades', correct: false }
+        ],
+        feedbackCorrect: 'Perfeito! Os maias organizavam-se em cidades-estado independentes, frequentemente em guerra ou aliança entre si, como Tikal, Calakmul, Palenque e Copán.',
+        feedbackWrong: 'A resposta correta é cidades-estado independentes. Nunca houve um império maia unificado — essa é uma confusão comum com os astecas.'
+      },
+      {
+        title: 'O Calendário Sagrado',
+        image: 'maya',
+        text: 'Na praça central, um sacerdote exibe uma estela de pedra coberta de glifos. Ele explica que os maias utilizam múltiplos calendários interligados: o Tzolkin (sagrado, de 260 dias), o Haab (solar, de 365 dias) e a Conta Longa, que marca ciclos de milhares de anos. A combinação do Tzolkin e do Haab forma a Roda Calendárica, que se repete a cada 52 anos. Os maias eram astrônomos extraordinários.',
+        question: 'Quantos dias tinha o calendário sagrado Tzolkin dos maias?',
+        choices: [
+          { text: '365 dias', correct: false },
+          { text: '260 dias', correct: true },
+          { text: '360 dias', correct: false },
+          { text: '52 dias', correct: false }
+        ],
+        feedbackCorrect: 'Correto! O Tzolkin tinha 260 dias e era usado para rituais e profecias. Sua origem pode estar relacionada ao ciclo agrícola ou à gestação humana.',
+        feedbackWrong: 'A resposta correta é 260 dias. O Haab tinha 365 dias, e 52 anos era o ciclo da Roda Calendárica completa.'
+      },
+      {
+        title: 'O Jogo de Pelota',
+        image: 'maya',
+        text: 'Um alvoroço na cidade anuncia o início de um jogo de pelota ceremonial. No grande Iwan (jogo de pelota), duas equipes disputam uma bola de borracha maciça, que só pode ser tocada com quadris, cotovelos e joelhos. O jogo não é apenas esporte — é um ritual que representa a batalha cósmica entre os deuses e as forças do submundo Xibalba, conforme narrado no livro sagrado Popol Vuh.',
+        question: 'Qual era o significado do jogo de pelota para os maias?',
+        choices: [
+          { text: 'Apenas entretenimento para a nobreza', correct: false },
+          { text: 'Um ritual religioso que representava a luta cósmica entre deuses e o submundo', correct: true },
+          { text: 'Um método de treinamento militar para guerreiros', correct: false },
+          { text: 'Uma forma de escolher o próximo rei', correct: false }
+        ],
+        feedbackCorrect: 'Exato! O jogo de pelota era profundamente ritualístico, representando a batalha entre os Heróis Gêmeos e os senhores de Xibalba, conforme o Popol Vuh.',
+        feedbackWrong: 'A resposta correta é que era um ritual religioso. Embora tivesse elementos competitivos, seu significado cósmico era o mais importante.'
+      },
+      {
+        title: 'A Escrita e os Códices',
+        image: 'maya',
+        text: 'O sacerdote o leva ao templo dos escribas. Ali, livros dobrados em formato de biombo são guardados com reverência: são os códices maias, feitos de casca de árvore coberta com gesso e pintados com pigmentos vivos. Neles estão registradas profecias, rituais, tabelas astronômicas e histórias dinásticas. Infelizmente, séculos depois, a maior parte será destruída pelos colonizadores espanhóis.',
+        question: 'De que material eram feitos os códices maias?',
+        choices: [
+          { text: 'Papiro importado do Egito', correct: false },
+          { text: 'Pergaminho de pele de animais', correct: false },
+          { text: 'Casca de árvore coberta com gesso', correct: true },
+          { text: 'Folhas de palmeira trançadas', correct: false }
+        ],
+        feedbackCorrect: 'Correto! Os códices eram feitos de fibras da casca da árvore amate (Ficus), cobertas com uma camada de gesso e dobradas em formato de biombo (acordeão).',
+        feedbackWrong: 'A resposta correta é casca de árvore com gesso. Papiro era egípcio, pergaminho era europeu, e apenas 4 códices maias sobreviveram até hoje.'
+      },
+      {
+        title: 'O Colapso Misterioso',
+        image: 'maya',
+        text: 'Enquanto retorna a Calakmul, você ouve relatos preocupantes: cidades ao sul estão sendo abandonadas. Populações inteiras deixam seus templos majestosos para retornar à floresta. Ninguém sabe ao certo o motivo — talvez secas prolongadas, guerras entre cidades, superpopulação ou esgotamento do solo. O Período Clássico está chegando ao fim, mas as cidades do norte, na Península de Yucatán, ainda florescerão por séculos.',
+        question: 'Qual das alternativas abaixo é uma das hipóteses aceitas para o colapso do Período Clássico Maia?',
+        choices: [
+          { text: 'Uma epidemia de peste negra trazida da Europa', correct: false },
+          { text: 'Combinação de secas prolongadas, guerras e esgotamento ambiental', correct: true },
+          { text: 'Invasão em massa dos astecas', correct: false },
+          { text: 'Um terremoto que destruiu todas as cidades', correct: false }
+        ],
+        feedbackCorrect: 'Perfeito! Estudos recentes apontam para uma combinação de fatores: secas severas, guerras intensificadas, superpopulação e degradação ambiental.',
+        feedbackWrong: 'A resposta correta é a combinação de fatores ambientais e sociais. Os astecas só surgiriam séculos depois, e não há evidência de peste negra ou terremoto generalizado.'
+      }
+    ],
+    ending: {
+      victory: 'Os sacerdotes de Tikal reconhecem sua sabedoria. Você se torna um guardião do conhecimento maia, e seus ensinamentos atravessarão as eras.',
+      defeat: 'A floresta o reclama. Como tantas cidades maias, seu nome será engolido pelas raízes e pelo silêncio do tempo.'
+    }
+  },
+
+  medieval: {
+    id: 'medieval',
+    name: 'Idade Média',
+    subtitle: '1187 d.C. — A Era das Cruzadas',
+    description: 'Cavalheiros, castelos, feudos e a fé que moveu impérios no mundo medieval europeu.',
+    icon: '⚔️',
+    color: 'from-slate-700 to-stone-900',
+    image: null,
+    intro: {
+      title: 'O Reino de Jerusalém',
+      text: 'O vento frio do Oriente Médio corta seu manto enquanto você marcha pelas muralhas de Jerusalém. Estamos em 1187, e Saladino, sultão do Egito e da Síria, acaba de derrotar os cruzados na batalha de Hattin. O Reino Cruzado de Jerusalém está à beira do colapso. Você é um jovem escudeiro a serviço do rei Guido de Lusignan, e precisa decidir em quem confiar neste mundo de lealdades frágeis.'
+    },
+    scenes: [
+      {
+        title: 'O Sistema Feudal',
+        image: 'medieval',
+        text: 'Antes de partir para a batalha, você relembra a estrutura do mundo que conhece. Na Europa feudal, a sociedade é rigidamente estratificada: no topo, o rei; abaixo, os nobres e cavaleiros; na base, os camponeses (servos e vilões), presos à terra de seu senhor. Em troca de proteção militar, os servos trabalham nas terras do senhor e pagam tributos. É uma sociedade baseada na posse da terra e em laços de vassalagem.',
+        question: 'Qual era a base econômica do sistema feudal europeu?',
+        choices: [
+          { text: 'O comércio marítimo e as manufaturas urbanas', correct: false },
+          { text: 'A posse da terra e o trabalho dos servos nos feudos', correct: true },
+          { text: 'A mineração de ouro e prata', correct: false },
+          { text: 'O sistema bancário e o crédito', correct: false }
+        ],
+        feedbackCorrect: 'Correto! O feudalismo tinha como base a terra (o feudo) e o trabalho dos servos, que em troca recebiam proteção. Era uma economia essencialmente agrícola.',
+        feedbackWrong: 'A resposta correta é a posse da terra e o trabalho servil. O comércio e a banca cresceriam apenas mais tarde, com o renascimento urbano.'
+      },
+      {
+        title: 'A Cavalaria e os Cavaleiros',
+        image: 'medieval',
+        text: 'Seu senhor, um cavaleiro veterano, o convoca para a cerimônia de investidura. Antes de se tornar cavaleiro, você passará por anos como pajem e escudeiro. A cavalaria não é apenas uma classe guerreira — é um ideal. O cavaleiro deve seguir o código de cavalaria: bravura em batalha, lealdade ao senhor, proteção aos fracos e devoção à fé cristã. As Cruzadas transformaram esse ideal em missão sagrada.',
+        question: 'Qual das alternativas faz parte do código de cavalaria medieval?',
+        choices: [
+          { text: 'Acumular riquezas pessoais acima de tudo', correct: false },
+          { text: 'Lealdade ao senhor, bravura e proteção aos fracos', correct: true },
+          { text: 'Obediência exclusiva ao Papa, ignorando o rei', correct: false },
+          { text: 'Recusa em participar de qualquer batalha', correct: false }
+        ],
+        feedbackCorrect: 'Perfeito! O código de cavalaria pregava lealdade, bravura, cortesia e proteção aos desamparados — ideais que inspiraram lendas como a do Rei Arthur.',
+        feedbackWrong: 'A resposta correta é lealdade, bravura e proteção aos fracos. A ganância era considerada anti-cavaleiresca, e cavaleiros serviam tanto ao senhor quanto à fé.'
+      },
+      {
+        title: 'As Cruzadas',
+        image: 'medieval',
+        text: 'O Papa Urbano II, em 1095, convocou a Primeira Cruzada no Concílio de Clermont, prometendo a remissão dos pecados a quem participasse da "reconquista" da Terra Santa. Por quase dois séculos, expedições militares parti rum da Europa rumo a Jerusalém. Houve oito grandes cruzadas, com resultados variados. A Quarta Cruzada, em 1204, acabou saqueando Constantinopla — cidade cristã — em vez de libertar Jerusalém.',
+        question: 'Quem convocou a Primeira Cruzada em 1095?',
+        choices: [
+          { text: 'O rei Ricardo Coração de Leão', correct: false },
+          { text: 'O Papa Urbano II', correct: true },
+          { text: 'Saladino, sultão do Egito', correct: false },
+          { text: 'Imperador Frederico Barbarossa', correct: false }
+        ],
+        feedbackCorrect: 'Correto! O Papa Urbano II fez o famoso discurso em Clermont, em 1095, dando início às Cruzadas com o grito "Deus vult!" (Deus o quer).',
+        feedbackWrong: 'A resposta correta é o Papa Urbano II. Ricardo participou da Terceira Cruzada, Saladino era o adversário muçulmano, e Barbarossa participou da Terceira.'
+      },
+      {
+        title: 'Os Mosteiros e o Saber',
+        image: 'medieval',
+        text: 'Antes da partida, você visita o mosteiro beneditino local. Ali, monges copistas trabalham incansavelmente no scriptorium, transcrevendo manuscritos antigos em pergaminho. Durante a Alta Idade Média, foram os mosteiros que preservaram grande parte do conhecimento clássico — obras de Aristóteles, Cícero e Santo Agostinho. A regra beneditina, "ora et labora" (reza e trabalha), organizava o dia entre oração, trabalho manual e estudo.',
+        question: 'Qual era o principal papel dos mosteiros na Alta Idade Média?',
+        choices: [
+          { text: 'Servir como fortalezas militares', correct: false },
+          { text: 'Preservar e copiar manuscritos do conhecimento clássico', correct: true },
+          { text: 'Organizar feiras comerciais internacionais', correct: false },
+          { text: 'Treinar cavaleiros para as Cruzadas', correct: false }
+        ],
+        feedbackCorrect: 'Exato! Os mosteiros foram os guardiões do saber medieval. Sem os monges copistas, grande parte da literatura clássica teria se perdido.',
+        feedbackWrong: 'A resposta correta é preservar e copiar manuscritos. Fortalezas eram os castelos, feiras surgiam nas cidades, e cavaleiros eram treinados desde a infância.'
+      },
+      {
+        title: 'O Cerco de Jerusalém',
+        image: 'medieval',
+        text: 'Você chega tarde demais. Saladino já tomou Jerusalém após a derrota em Hattin. Diferente da tomada cruzada de 1099, que foi marcada por massacre, Saladino permite que os cristãos deixem a cidade mediante resgate. Sua sabedoria e clemência impressionam até os cronistas cristãos. Você percebe que a história não é feita apenas de heróis e vilões — mas de escolhas, contextos e consequências.',
+        question: 'Qual foi a principal característica da reconquista de Jerusalém por Saladino em 1187?',
+        choices: [
+          { text: 'Massacre total de todos os habitantes', correct: false },
+          { text: 'Clemência relativa, permitindo resgate e saída dos cristãos', correct: true },
+          { text: 'Destruição completa de todos os locais sagrados', correct: false },
+          { text: 'Aliança imediata com os cruzados', correct: false }
+        ],
+        feedbackCorrect: 'Correto! Saladino foi notável por sua clemência comparado ao massacre cruzado de 1099. Permitiu que cristãos saíssem mediante pagamento de resgate.',
+        feedbackWrong: 'A resposta correta é a clemência relativa. O massacre havia ocorrido em 1099, pelos cruzados. Saladino foi elogiado por sua magnanimidade.'
+      }
+    ],
+    ending: {
+      victory: 'Sua honra é reconhecida por reis e papas. Você se torna cavaleiro lendário, e seu nome ecoa nos cantares de gesta por toda a cristandade.',
+      defeat: 'As muralhas caem, e com elas suas esperanças. Como tantos cavaleiros, você se torna mais um nome esquecido nas crônicas do tempo.'
+    }
+  }
+};
+
+/* =========================================================
+   ESTADO DO JOGO
+   ========================================================= */
+const state = {
+  currentPeriod: null,
+  currentScene: 0,
+  score: 0,
+  health: 3,
+  correctAnswers: 0,
+  totalQuestions: 0,
+  answered: false
+};
+
+/* =========================================================
+   IMAGENS — serão geradas e atribuídas
+   ========================================================= */
+const IMAGE_URLS = {};
+
+/* =========================================================
+   NAVEGAÇÃO ENTRE TELAS
+   ========================================================= */
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   RENDERIZAÇÃO DOS CARDS DE PERÍODOS
+   ========================================================= */
+function renderPeriodCards() {
+  const grid = document.getElementById('periods-grid');
+  grid.innerHTML = '';
+  Object.values(PERIODS).forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = `period-card rounded-lg gold-border animate-fade-up stagger-${i+1}`;
+    card.onclick = () => startPeriod(p.id);
+    card.innerHTML = `
+      <div class="relative h-80">
+        <img src="${IMAGE_URLS[p.id]}" alt="${p.name}" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t ${p.color} opacity-60"></div>
+        <div class="absolute inset-0 flex flex-col justify-end p-6 z-10">
+          <div class="text-5xl mb-2">${p.icon}</div>
+          <h3 class="font-title text-2xl font-bold text-amber-100 mb-1">${p.name}</h3>
+          <p class="text-amber-200/80 text-sm italic mb-2">${p.subtitle}</p>
+          <p class="text-amber-100/70 text-sm">${p.description}</p>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================
+   INICIAR PERÍODO
+   ========================================================= */
+function startPeriod(periodId) {
+  state.currentPeriod = PERIODS[periodId];
+  state.currentScene = 0;
+  state.score = 0;
+  state.health = 3;
+  state.correctAnswers = 0;
+  state.totalQuestions = 0;
+  state.answered = false;
+  showScreen('screen-gameplay');
+  renderScene();
+}
+
+function restartSamePeriod() {
+  if (state.currentPeriod) {
+    startPeriod(state.currentPeriod.id);
+  }
+}
+
+/* =========================================================
+   RENDERIZAR CENA ATUAL
+   ========================================================= */
+function renderScene() {
+  const p = state.currentPeriod;
+  const scene = p.scenes[state.currentScene];
+  state.answered = false;
+
+  // HUD
+  document.getElementById('hud-period').textContent = p.name;
+  document.getElementById('hud-score').textContent = state.score;
+  renderHealth();
+
+  // Progresso
+  const total = p.scenes.length;
+  const percent = Math.round((state.currentScene / total) * 100);
+  document.getElementById('progress-label').textContent = `ATO ${state.currentScene + 1} DE ${total}`;
+  document.getElementById('progress-percent').textContent = `${percent}%`;
+  document.getElementById('progress-fill').style.width = `${percent}%`;
+
+  // Cena
+  document.getElementById('scene-image').src = IMAGE_URLS[p.id] || '';
+  document.getElementById('scene-title').textContent = scene.title;
+  document.getElementById('scene-text').textContent = scene.text;
+
+  // Esconder pergunta até o usuário ler
+  document.getElementById('question-container').classList.add('hidden');
+  document.getElementById('continue-container').classList.remove('hidden');
+  document.getElementById('feedback-container').classList.add('hidden');
+  document.getElementById('next-btn').classList.add('hidden');
+}
+
+function renderHealth() {
+  const container = document.getElementById('hud-health');
+  container.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const orb = document.createElement('div');
+    orb.className = `health-orb w-5 h-5 rounded-full ${i >= state.health ? 'empty' : ''}`;
+    container.appendChild(orb);
+  }
+}
+
+/* =========================================================
+   AVANÇAR CENA — mostrar pergunta ou finalizar
+   ========================================================= */
+function nextScene() {
+  const p = state.currentPeriod;
+  const scene = p.scenes[state.currentScene];
+
+  // Se ainda não mostrou a pergunta, mostra agora
+  if (!document.getElementById('question-container').classList.contains('hidden')) {
+    // Já respondeu, avança
+    if (state.health <= 0) {
+      endGame(false);
+      return;
+    }
+    state.currentScene++;
+    if (state.currentScene >= p.scenes.length) {
+      endGame(true);
+      return;
+    }
+    renderScene();
+    return;
+  }
+
+  // Mostrar pergunta
+  document.getElementById('continue-container').classList.add('hidden');
+  document.getElementById('question-container').classList.remove('hidden');
+  document.getElementById('question-text').textContent = scene.question;
+
+  const choicesContainer = document.getElementById('choices-container');
+  choicesContainer.innerHTML = '';
+  scene.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-choice w-full px-5 py-4 rounded font-ui text-base';
+    btn.innerHTML = `<span class="font-title text-amber-400 mr-3">${String.fromCharCode(65 + idx)}.</span>${choice.text}`;
+    btn.onclick = () => handleAnswer(idx, btn);
+    choicesContainer.appendChild(btn);
+  });
+
+  document.getElementById('feedback-container').classList.add('hidden');
+  document.getElementById('next-btn').classList.add('hidden');
+}
+
+/* =========================================================
+   PROCESSAR RESPOSTA
+   ========================================================= */
+function handleAnswer(choiceIdx, btnElement) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const scene = state.currentPeriod.scenes[state.currentScene];
+  const isCorrect = scene.choices[choiceIdx].correct;
+  state.totalQuestions++;
+
+  // Desabilitar todos os botões
+  const allBtns = document.querySelectorAll('#choices-container .btn-choice');
+  allBtns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (scene.choices[i].correct) btn.classList.add('correct');
+    if (i === choiceIdx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Feedback
+  const feedback = document.getElementById('feedback-container');
+  feedback.classList.remove('hidden');
+  if (isCorrect) {
+    state.score += 100;
+    state.correctAnswers++;
+    feedback.className = 'feedback mt-5 p-4 rounded border-l-4 bg-green-50';
+    feedback.style.borderLeftColor = '#16a34a';
+    feedback.innerHTML = `
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-2xl">✨</span>
+        <span class="font-title font-bold text-green-800">Resposta Correta!</span>
+      </div>
+      <p class="text-green-900">${scene.feedbackCorrect}</p>
+    `;
+  } else {
+    state.health--;
+    feedback.className = 'feedback mt-5 p-4 rounded border-l-4 bg-red-50';
+    feedback.style.borderLeftColor = '#dc2626';
+    feedback.innerHTML = `
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-2xl">💔</span>
+        <span class="font-title font-bold text-red-800">Resposta Incorreta</span>
+      </div>
+      <p class="text-red-900">${scene.feedbackWrong}</p>
+    `;
+    renderHealth();
+  }
+
+  // Mostrar botão de continuar
+  document.getElementById('next-btn').classList.remove('hidden');
+
+  // Atualizar HUD
+  document.getElementById('hud-score').textContent = state.score;
+
+  // Se morreu, feedback especial
+  if (state.health <= 0) {
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.textContent = 'Ver Desfecho →';
+  }
+}
+
+/* =========================================================
+   FINAL DO JOGO
+   ========================================================= */
+function endGame(victory) {
+  const p = state.currentPeriod;
+  showScreen('screen-ending');
+
+  let rank, icon, title, subtitle;
+  const accuracy = state.totalQuestions > 0 ? state.correctAnswers / state.totalQuestions : 0;
+
+  if (state.health <= 0) {
+    icon = '💀';
+    title = 'Game Over';
+    subtitle = 'Sua jornada termina aqui...';
+    rank = 'Aprendiz Esquecido';
+  } else if (accuracy >= 0.8) {
+    icon = '👑';
+    title = 'Lenda Imortal';
+    subtitle = 'Seu nome ecoará pela eternidade!';
+    rank = 'Sábio das Eras';
+  } else if (accuracy >= 0.6) {
+    icon = '🏆';
+    title = 'Herói do Tempo';
+    subtitle = 'Uma jornada memorável através dos séculos.';
+    rank = 'Mestre Cronista';
+  } else if (accuracy >= 0.4) {
+    icon = '📜';
+    title = 'Viajante do Tempo';
+    subtitle = 'Muito ainda há para aprender.';
+    rank = 'Escreba Aprendiz';
+  } else {
+    icon = '🕯️';
+    title = 'Peregrino Perdido';
+    subtitle = 'Os séculos guardam seus segredos de você.';
+    rank = 'Iniciado Confuso';
+  }
+
+  document.getElementById('ending-icon').textContent = icon;
+  document.getElementById('ending-title').textContent = title;
+  document.getElementById('ending-subtitle').textContent = subtitle;
+
+  const endingText = victory
+    ? `${p.ending.victory} Você completou a era "${p.name}" com ${state.correctAnswers} de ${state.totalQuestions} respostas corretas.`
+    : `${p.ending.defeat} Mesmo assim, você descobriu verdades sobre a era "${p.name}".`;
+  document.getElementById('ending-text').textContent = endingText;
+
+  document.getElementById('final-score').textContent = state.score;
+  document.getElementById('final-correct').textContent = `${state.correctAnswers}/${state.totalQuestions}`;
+  document.getElementById('final-rank').textContent = rank;
+}
+
+/* =========================================================
+   GERAÇÃO DE IMAGENS
+   ========================================================= */
+async function generateImages() {
+  const prompts = {
+    egypt: 'Ancient Egypt 2560 BC, the Great Pyramid of Giza under construction at sunset, golden desert, Nile river in background, workers and obelisks, warm amber and gold tones, cinematic historical painting style, highly detailed, epic atmosphere',
+    maya: 'Ancient Maya civilization 750 AD, Tikal pyramids rising above dense tropical jungle, misty morning, stone steles with glyphs, lush green vegetation, mysterious atmosphere, cinematic historical painting, detailed, warm green and emerald tones',
+    medieval: 'Medieval European castle during the Crusades 1187 AD, stone fortress with banners, knights in armor, dramatic cloudy sky, warm torchlight, historical painting style, cinematic, detailed stone walls and gothic architecture'
+  };
+
+  for (const [key, prompt] of Object.entries(prompts)) {
+    try {
+      const url = await image_gen({ prompt });
+      IMAGE_URLS[key] = url;
+    } catch (e) {
+      console.error('Erro ao gerar imagem:', e);
+      IMAGE_URLS[key] = '';
+    }
+  }
+
+  renderPeriodCards();
+}
+
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+window.addEventListener('DOMContentLoaded', () => {
+  generateImages();
+});
+</script>
+
+</body>
+</html>
+```
