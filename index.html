@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -21,7 +20,7 @@
   body {
     font-family: 'Crimson Text', serif;
     background: #0a0604;
-    color: var(--parchment);
+    color: var(--ink);
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -94,7 +93,7 @@
   .btn-choice {
     background: linear-gradient(135deg, rgba(244,232,200,0.08), rgba(244,232,200,0.02));
     border: 1px solid rgba(212,175,55,0.4);
-    color: var(--parchment);
+    color: var(--ink);
     transition: all 0.3s ease;
     text-align: left;
     position: relative;
@@ -268,10 +267,10 @@
   <section id="screen-menu" class="screen active min-h-screen flex items-center justify-center px-4 py-8">
     <div class="max-w-5xl w-full text-center">
       <div class="animate-fade-up stagger-1 mb-2">
-        <span class="font-ui text-xs tracking-[0.4em] text-amber-400/70 uppercase">Uma Jornada pelo Conhecimento</span>
+        <span class="font-ui text-xs tracking-[0.4em] text-amber-800/70 uppercase">Uma Jornada pelo Conhecimento</span>
       </div>
 
-      <h1 class="font-title animate-fade-up stagger-2 text-5xl md:text-7xl lg:text-8xl font-bold text-amber-200 animate-glow mb-4">
+      <h1 class="font-title animate-fade-up stagger-2 text-5xl md:text-7xl lg:text-8xl font-bold text-amber-900 animate-glow mb-4">
         CHRONOS
       </h1>
 
@@ -279,11 +278,11 @@
         <span class="text-2xl">✦</span>
       </div>
 
-      <p class="animate-fade-up stagger-3 text-xl md:text-2xl text-amber-100/80 italic mb-4 font-title">
+      <p class="animate-fade-up stagger-3 text-xl md:text-2xl text-amber-950/80 italic mb-4 font-title">
         Aventuras nas Eras Perdidas
       </p>
 
-      <p class="animate-fade-up stagger-3 max-w-2xl mx-auto text-amber-100/70 text-lg mb-10 leading-relaxed">
+      <p class="animate-fade-up stagger-3 max-w-2xl mx-auto text-amber-950/70 text-lg mb-10 leading-relaxed">
         Viaje através dos séculos, decifre enigmas ancestrais e escreva seu nome nos anais da história.
         Cada escolha molda seu destino. Cada resposta, um passo rumo à sabedoria eterna.
       </p>
@@ -292,12 +291,12 @@
         <button onclick="showScreen('screen-periods')" class="btn-gold px-10 py-4 rounded text-lg font-semibold">
           ⚔ Iniciar Jornada
         </button>
-        <button onclick="showScreen('screen-instructions')" class="px-8 py-4 rounded border border-amber-400/40 text-amber-200 hover:border-amber-400 hover:bg-amber-400/10 transition font-title tracking-wider">
+        <button onclick="showScreen('screen-instructions')" class="px-8 py-4 rounded border border-amber-800/40 text-amber-900 hover:border-amber-800 hover:bg-amber-800/10 transition font-title tracking-wider">
           📜 Como Jogar
         </button>
       </div>
 
-      <div class="animate-fade-up stagger-4 text-xs text-amber-400/40 font-ui tracking-widest">
+      <div class="animate-fade-up stagger-4 text-xs text-amber-800/40 font-ui tracking-widest">
         HTML5 · CSS3 · JAVASCRIPT — PROJETO EDUCACIONAL
       </div>
     </div>
@@ -359,10 +358,10 @@
   <section id="screen-periods" class="screen min-h-screen flex items-center justify-center px-4 py-12">
     <div class="max-w-6xl w-full">
       <div class="text-center mb-10">
-        <span class="font-ui text-xs tracking-[0.4em] text-amber-400/70 uppercase">Capítulo I</span>
-        <h2 class="font-title text-4xl md:text-5xl text-amber-200 mt-2 mb-3">Escolha sua Era</h2>
+        <span class="font-ui text-xs tracking-[0.4em] text-amber-800/70 uppercase">Capítulo I</span>
+        <h2 class="font-title text-4xl md:text-5xl text-amber-900 mt-2 mb-3">Escolha sua Era</h2>
         <div class="ornament max-w-sm mx-auto"><span>✦</span></div>
-        <p class="text-amber-100/70 mt-4 italic">Para qual rincão do tempo sua alma será transportada?</p>
+        <p class="text-amber-950/70 mt-4 italic">Para qual rincão do tempo sua alma será transportada?</p>
       </div>
 
       <div class="grid md:grid-cols-3 gap-6" id="periods-grid">
@@ -370,7 +369,7 @@
       </div>
 
       <div class="text-center mt-10">
-        <button onclick="showScreen('screen-menu')" class="px-6 py-2 text-amber-400/60 hover:text-amber-300 font-ui text-sm tracking-wider">
+        <button onclick="showScreen('screen-menu')" class="px-6 py-2 text-amber-800/60 hover:text-amber-900 font-ui text-sm tracking-wider">
           ← VOLTAR AO INÍCIO
         </button>
       </div>
@@ -410,7 +409,7 @@
 
       <!-- Progresso -->
       <div class="mb-6">
-        <div class="flex justify-between font-ui text-xs text-amber-300/70 tracking-wider mb-2">
+        <div class="flex justify-between font-ui text-xs text-amber-800/70 tracking-wider mb-2">
           <span id="progress-label">ATO 1 DE 5</span>
           <span id="progress-percent">0%</span>
         </div>
@@ -931,7 +930,7 @@ function nextScene() {
   scene.choices.forEach((choice, idx) => {
     const btn = document.createElement('button');
     btn.className = 'btn-choice w-full px-5 py-4 rounded font-ui text-base';
-    btn.innerHTML = `<span class="font-title text-amber-400 mr-3">${String.fromCharCode(65 + idx)}.</span>${choice.text}`;
+    btn.innerHTML = `<span class="font-title text-amber-700 mr-3">${String.fromCharCode(65 + idx)}.</span>${choice.text}`;
     btn.onclick = () => handleAnswer(idx, btn);
     choicesContainer.appendChild(btn);
   });
@@ -1085,4 +1084,4 @@ window.addEventListener('DOMContentLoaded', () => {
 
 </body>
 </html>
-```
+
